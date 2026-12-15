@@ -183,6 +183,7 @@ a{color:var(--pri2);text-decoration:none}
 
 /* ---------- quiz ---------- */
 .layout{display:grid;grid-template-columns:236px minmax(0,1fr);gap:20px;align-items:start;padding-top:6px}
+.layout.rail-off{grid-template-columns:minmax(0,860px);justify-content:center}
 .rail{position:sticky;top:16px;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:14px;box-shadow:var(--shadow)}
 .rail h3{margin:0 0 8px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
 .rail-list{display:flex;flex-direction:column;gap:3px;margin-bottom:18px}
@@ -224,6 +225,9 @@ a{color:var(--pri2);text-decoration:none}
 .hint{margin:16px 0 0;font-size:13.5px;color:var(--ink-3)}
 .qnav{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
 .qnav .spacer{flex:1}
+.qmeta-nav{margin-left:auto;display:flex;align-items:center;gap:8px}
+.qmeta-nav .btn{padding:7px 14px;font-size:13px;border-radius:10px}
+@media(max-width:560px){.qmeta-nav{width:100%;margin-left:0}.qmeta-nav .btn{flex:1}}
 .picker{margin-top:16px}
 .picker summary{cursor:pointer;font-size:13.5px;color:var(--ink-2);padding:6px 2px;list-style:none}
 .picker summary::-webkit-details-marker{display:none}
@@ -463,10 +467,45 @@ body.menu-open{overflow:hidden}
 .pill.hot svg,.st-red.hot svg{color:#ff7a1a;fill:rgba(255,140,40,.4);filter:drop-shadow(0 0 6px rgba(255,120,30,.55))}
 .st-red.hot{color:#ff7a1a;background:rgba(251,146,60,.16)}
 @media print{.scrim,.hamb{display:none!important}}
+
+/* ---------- thanh tiến độ phát sáng ---------- */
+@keyframes pgShine{0%{background-position:160% 0}100%{background-position:-60% 0}}
+@keyframes pgGlow{0%,100%{box-shadow:0 0 5px rgba(255,255,255,.35),0 0 12px rgba(255,255,255,.18)}50%{box-shadow:0 0 10px rgba(255,255,255,.75),0 0 26px rgba(255,255,255,.4)}}
+@keyframes pgHead{0%,100%{opacity:.8;transform:translate(50%,-50%) scale(.85)}50%{opacity:1;transform:translate(50%,-50%) scale(1.3)}}
+.pbar,.railbar,.quizhead .bar{position:relative;overflow:visible}
+.pbar>i,.railbar>i,.quizhead .bar>i{position:relative;background:linear-gradient(90deg,#5f5f65,#fff);box-shadow:0 0 8px rgba(255,255,255,.5),0 0 20px rgba(255,255,255,.22)}
+.pbar>i::before,.railbar>i::before,.quizhead .bar>i::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%);background-size:220% 100%;background-repeat:no-repeat;mix-blend-mode:overlay;animation:pgShine 2.2s linear infinite}
+.pbar>i:not([style*="width:0%"])::after,.railbar>i:not([style*="width:0%"])::after,.quizhead .bar>i:not([style*="width:0%"])::after{content:"";position:absolute;right:0;top:50%;width:12px;height:12px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 25%,rgba(255,255,255,.55) 60%,transparent 72%);box-shadow:0 0 12px 3px rgba(255,255,255,.7),0 0 28px 6px rgba(255,255,255,.35);animation:pgHead 1.8s ease-in-out infinite}
+.pbar,.railbar,.quizhead .bar{animation:pgGlow 2.6s ease-in-out infinite}
+html[data-theme="light"] .pbar>i,html[data-theme="light"] .railbar>i,html[data-theme="light"] .quizhead .bar>i{background:linear-gradient(90deg,#777,#111);box-shadow:0 0 8px rgba(0,0,0,.28),0 0 18px rgba(0,0,0,.12)}
+html[data-theme="light"] .pbar>i::before,html[data-theme="light"] .railbar>i::before,html[data-theme="light"] .quizhead .bar>i::before{mix-blend-mode:soft-light}
+html[data-theme="light"] .pbar>i::after,html[data-theme="light"] .railbar>i::after,html[data-theme="light"] .quizhead .bar>i::after{background:radial-gradient(circle,#111 25%,rgba(17,17,17,.5) 60%,transparent 72%);box-shadow:0 0 10px 2px rgba(0,0,0,.35)}
+html[data-theme="light"] .pbar,html[data-theme="light"] .railbar,html[data-theme="light"] .quizhead .bar{animation:none}
+@media (prefers-reduced-motion:reduce){.pbar,.railbar,.quizhead .bar,.pbar>i::before,.railbar>i::before,.quizhead .bar>i::before,.pbar>i::after,.railbar>i::after,.quizhead .bar>i::after{animation:none}}
 </style>
 </head>
 <body>
-<video class="bgvideo" id="bgv" autoplay muted loop playsinline preload="auto" aria-hidden="true" src="https://files.catbox.moe/jrhjd7.mp4"></video>
+<video class="bgvideo" id="bgv" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+<script>
+(function(){
+  var V={desktop:"https://files.catbox.moe/iu3t6b.mp4",mobile:"https://files.catbox.moe/jrhjd7.mp4"};
+  var v=document.getElementById("bgv"),cur="";
+  function isMobile(){
+    var ua=/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent);
+    var touch=window.matchMedia&&matchMedia("(hover:none) and (pointer:coarse)").matches;
+    return ua||touch||window.innerWidth<=640;
+  }
+  function apply(){
+    var k=isMobile()?"mobile":"desktop";
+    if(k===cur)return;
+    cur=k;v.src=V[k];v.load();
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    var p=v.play();if(p&&p.catch)p.catch(function(){});
+  }
+  apply();
+  var t;window.addEventListener("resize",function(){clearTimeout(t);t=setTimeout(apply,250)});
+})();
+</script>
 <div class="bgshade"></div>
 <div class="app">
   <div class="scrim" data-act="menu-close"></div>
@@ -754,7 +793,6 @@ function viewHome(){
       '<p>Chinh phục ' + st.total + ' câu hỏi – Vững vàng đạt điểm cao!</p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="start" data-ch="0">' + 'Bắt đầu học ngay' + ' ' + ic('arrow', 17) + '</button>' +
       '</div></div>' +
-    '<div class="hero-art">' + ART + '</div>' +
   '</section>' +
 
   '<section class="stats">' +
@@ -904,6 +942,7 @@ function viewQuiz(){
   }).join('');
 
   var head = '<div class="quizhead">' +
+    '<button class="btn btn-ghost btn-sm" data-act="rail-toggle" aria-expanded="' + (S.railOpen ? 'true' : 'false') + '">' + (S.railOpen ? 'Ẩn chương' : 'Chọn chương') + '</button>' +
     '<span>Câu <b>' + (S.mode === 'exam' ? S.i + 1 : q.n) + '</b> · ' + (S.i + 1) + '/' + L.length + (S.ch ? ' · Chương ' + S.ch : '') + '</span>' +
     '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
     '<span>' + done + ' đã làm</span>' +
@@ -919,9 +958,12 @@ function viewQuiz(){
       : '<button class="btn btn-ghost" data-act="retry-ask"' + (scopeDone ? '' : ' disabled') + '>Làm lại từ đầu</button>';
   }
 
-  var nav = '<div class="qnav">' +
+  var topNav = '<div class="qmeta-nav">' +
     '<button class="btn btn-ghost" data-act="prev"' + (S.i === 0 ? ' disabled' : '') + '>Câu trước</button>' +
     '<button class="btn" data-act="next"' + (S.i === L.length - 1 ? ' disabled' : '') + '>Câu tiếp</button>' +
+  '</div>';
+
+  var nav = '<div class="qnav">' +
     '<span class="spacer"></span>' + retryBtn +
     (S.mode === 'exam' ? (S.ex.submitted ? '<button class="btn" data-act="new-exam">Làm đề mới</button>' : '<button class="btn" data-act="submit">Nộp bài</button>') : '') +
   '</div>';
@@ -945,14 +987,14 @@ function viewQuiz(){
   }
   var main = '<div>' + banner + head +
     '<div class="qcard">' +
-      '<div class="qmeta"><span class="qnum">Câu ' + (S.mode === 'exam' ? S.i + 1 : q.n) + '</span><span class="tag">' + esc(SUB[q.sub]) + '</span></div>' +
+      '<div class="qmeta"><span class="qnum">Câu ' + (S.mode === 'exam' ? S.i + 1 : q.n) + '</span><span class="tag">' + esc(SUB[q.sub]) + '</span>' + topNav + '</div>' +
       '<p class="qstem">' + esc(q.q) + '</p>' +
       '<div class="opts">' + opts + '</div>' +
       feedback +
     '</div>' + nav + picker +
   '</div>';
 
-  return '<div class="layout">' + railHtml(L) + main + '</div>';
+  return '<div class="layout' + (S.railOpen ? '' : ' rail-off') + '">' + (S.railOpen ? railHtml(L) : '') + main + '</div>';
 }
 
 /* ---------- result ---------- */
@@ -1118,6 +1160,7 @@ document.addEventListener('click', function(ev){
   else if(act === 'reset-cancel'){ S.confirmReset = false; render(); }
   else if(act === 'start'){ startQuiz(parseInt(el.getAttribute('data-ch'), 10) || 0); }
   else if(act === 'pick'){ pick(el.getAttribute('data-k')); }
+  else if(act === 'rail-toggle'){ S.railOpen = !S.railOpen; render(); }
   else if(act === 'prev'){ next(-1); }
   else if(act === 'next'){ next(1); }
   else if(act === 'fch'){
