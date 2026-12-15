@@ -325,7 +325,6 @@ a{color:var(--pri2);text-decoration:none}
   .prog{flex-direction:column;align-items:flex-start}
   .pill span{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{
   body{background:#fff;color:#000}
   .side,.topbar,.keybar .tools,.tabs,.qnav,.sheet{display:none!important}
@@ -399,19 +398,82 @@ html[data-theme="light"] .bgshade{background:linear-gradient(180deg,rgba(245,245
 .hero{background:linear-gradient(120deg,rgba(40,40,44,.55),rgba(14,14,15,.5) 60%,rgba(30,30,33,.5));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 @media (max-width:900px){.side{background:rgba(12,12,13,.9)}}
 
+
+
+/* ---------- chuyển động mượt ---------- */
+:root{--ease:cubic-bezier(.22,1,.36,1)}
+@keyframes mfIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes mfFade{from{opacity:0}to{opacity:1}}
+@keyframes mfGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mfPop{0%{transform:scale(.975)}55%{transform:scale(1.014)}100%{transform:scale(1)}}
+#main.enter>:not(.layout){animation:mfIn .5s var(--ease) backwards}
+#main.enter .qcard{animation:mfIn .4s var(--ease) backwards}
+#main.enter .stats>*,#main.enter .modes>*{animation:mfIn .55s var(--ease) backwards}
+#main.enter .stats>*:nth-child(2){animation-delay:.06s}
+#main.enter .stats>*:nth-child(3){animation-delay:.12s}
+#main.enter .stats>*:nth-child(4){animation-delay:.18s}
+#main.enter .modes>*:nth-child(2){animation-delay:.08s}
+#main.enter .bar>i,#main.enter .railbar>i,#main.enter .stack-bar>i{transform-origin:left center;animation:mfGrow .8s var(--ease) backwards}
+.fb{animation:mfIn .35s var(--ease) backwards}
+.opt.is-right,.opt.is-wrong{animation:mfPop .42s var(--ease)}
+.exp.open .exp-body{animation:mfIn .3s var(--ease) backwards}
+.opt{transition:background .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease,transform .22s var(--ease)}
+.opt:active:not([disabled]){transform:scale(.99)}
+.btn{transition:transform .2s var(--ease),filter .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease}
+.btn:hover:not([disabled]){transform:translateY(-1px)}
+.btn:active:not([disabled]){transform:translateY(1px)}
+.card,.stat{transition:transform .3s var(--ease),border-color .25s ease,box-shadow .3s ease,background .25s ease}
+.stat:hover{transform:translateY(-2px)}
+.mode{transition:transform .25s var(--ease),box-shadow .25s ease}
+.mi,.fbtn,.tab,.numbers button,.theme-sw button,.seg button,.hamb,.side-x,.pill{transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s var(--ease),box-shadow .2s ease}
+.hamb:active,.side-x:active{transform:scale(.94)}
+body.menu-open .side .mi{animation:mfIn .45s var(--ease) backwards}
+body.menu-open .side .mi:nth-child(1){animation-delay:.05s}
+body.menu-open .side .mi:nth-child(2){animation-delay:.09s}
+body.menu-open .side .mi:nth-child(3){animation-delay:.13s}
+body.menu-open .side .mi:nth-child(4){animation-delay:.17s}
+body.menu-open .side .mi:nth-child(5){animation-delay:.21s}
+@media (prefers-reduced-motion:reduce){
+  @keyframes mfIn{from{opacity:0}to{opacity:1}}
+  @keyframes mfGrow{from{opacity:.4}to{opacity:1}}
+  @keyframes mfPop{from{opacity:.7}to{opacity:1}}
+  html{scroll-behavior:auto!important}
+}
+@media print{#main.enter *{animation:none!important}}
+/* ---------- menu thu gọn (3 gạch) cho cả máy tính và điện thoại ---------- */
+body .app{grid-template-columns:minmax(0,1fr)}
+body .content{padding-bottom:0}
+body .side{position:fixed;top:0;bottom:0;left:0;right:auto;height:100%;width:272px;max-width:86vw;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px));border-right:1px solid var(--line);border-top:0;overflow-y:auto;z-index:60;transform:translateX(-104%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s linear .26s;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);background:rgba(14,14,16,.97)}
+html[data-theme="light"] body .side{background:rgba(255,255,255,.98)}
+body.menu-open .side{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s}
+body .side .brand{display:flex;align-items:center}
+body .side .side-card{display:flex}
+body .side .theme-sw{display:flex}
+body .side .menu{flex-direction:column;flex:none;gap:4px;overflow:visible}
+body .side .mi{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:11px 12px;font-size:14px;text-align:left}
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .22s}
+body.menu-open .scrim{opacity:1;pointer-events:auto}
+body.menu-open{overflow:hidden}
+.hamb,.side-x{display:grid;place-items:center;flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.hamb{width:46px;height:46px;border-radius:14px;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+.side-x{width:36px;height:36px;margin-left:auto;border-radius:11px}
+.hamb:hover,.side-x:hover{background:var(--pri-soft)}
+@media (max-width:640px){.topbar{gap:10px}}
+.pill.hot{color:#ff9a3c;background:rgba(251,146,60,.14);border-color:rgba(251,146,60,.55)}
+.pill.hot svg,.st-red.hot svg{color:#ff7a1a;fill:rgba(255,140,40,.4);filter:drop-shadow(0 0 6px rgba(255,120,30,.55))}
+.st-red.hot{color:#ff7a1a;background:rgba(251,146,60,.16)}
+@media print{.scrim,.hamb{display:none!important}}
 </style>
 </head>
 <body>
 <video class="bgvideo" id="bgv" autoplay muted loop playsinline preload="auto" aria-hidden="true" src="https://files.catbox.moe/jrhjd7.mp4"></video>
 <div class="bgshade"></div>
 <div class="app">
+  <div class="scrim" data-act="menu-close"></div>
   <aside class="side" id="side" aria-label="Điều hướng"></aside>
   <div class="content">
     <header class="topbar">
-      <form class="search-box" id="gsearch" role="search">
-        <svg class="ic" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="gq" type="search" placeholder="Tìm kiếm câu hỏi… (VD: duy vật, biện chứng)" aria-label="Tìm kiếm câu hỏi" autocomplete="off">
-      </form>
+      <button class="hamb" id="hamb" type="button" data-act="menu-toggle" aria-label="Mở menu" aria-expanded="false" aria-controls="side"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="pill" id="toppill" title="Chuỗi ngày học liên tiếp"></div>
     </header>
     <main class="wrap" id="main"></main>
@@ -446,7 +508,7 @@ var S = {
   view:'home', ch:0, sub:null, i:0,
   ans:{}, live:true, submitted:false, onlyWrong:false,
   keyCh:0, search:'',
-  mode:'practice', ex:{ids:[], ans:{}, submitted:false}, days:{}, secs:0, best:null, theme:'dark', confirmReset:false
+  mode:'practice', ex:{ids:[], ans:{}, submitted:false}, days:{}, secs:0, best:null, theme:'dark', confirmReset:false, confirmRetry:false
 };
 
 try{
@@ -491,6 +553,12 @@ function list(){
     if(S.sub != null && q.sub !== S.sub) return false;
     return true;
   });
+}
+
+function setMenu(open){
+  document.body.classList.toggle('menu-open', !!open);
+  var b = byId('hamb');
+  if(b){ b.setAttribute('aria-expanded', open ? 'true' : 'false'); b.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu'); }
 }
 
 /* ---------- router ---------- */
@@ -540,6 +608,7 @@ var IC = {
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
   cap:'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
   zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
   clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>'
@@ -629,14 +698,16 @@ function renderSide(){
       (it[0] === 'wrong' && wrongN ? '<em class="badge" style="font-style:normal">' + wrongN + '</em>' : '') + '</button>';
   }).join('');
   byId('side').innerHTML =
-    '<div class="brand"><span class="brand-mark">' + ic('cap', 22) + '</span><span><b>StudyVerse</b><em>Học thông minh hơn</em></span></div>' +
+    '<div class="brand"><span class="brand-mark">' + ic('cap', 22) + '</span><span><b>StudyVerse</b><em>Học thông minh hơn</em></span>' +
+      '<button class="side-x" type="button" data-act="menu-close" aria-label="Đóng menu">' + ic('x', 18) + '</button></div>' +
     '<nav class="menu">' + menu + '</nav>' +
     '<div class="side-card"><span class="sc-ic">' + ic('trophy', 26) + '</span><b>Cố lên!</b><span>Bạn làm được mà!</span><span class="hrt">' + ic('heart', 16) + '</span></div>' +
     '<div class="theme-sw" role="group" aria-label="Giao diện">' +
       '<button data-act="theme" data-t="dark" class="' + (S.theme === 'dark' ? 'on' : '') + '" aria-label="Giao diện tối">' + ic('moon', 16) + '</button>' +
       '<button data-act="theme" data-t="light" class="' + (S.theme === 'light' ? 'on' : '') + '" aria-label="Giao diện sáng">' + ic('sun', 16) + '</button>' +
     '</div>';
-  byId('toppill').innerHTML = ic('flame', 17) + '<span>' + streak() + ' ngày</span>';
+  var pl = byId('toppill'); pl.className = 'pill' + (streak() > 0 ? ' hot' : '');
+  pl.innerHTML = ic('flame', 17) + '<span>' + streak() + ' ngày</span>';
 }
 function applyTheme(){
   document.documentElement.setAttribute('data-theme', S.theme);
@@ -690,7 +761,7 @@ function viewHome(){
     stat('st-blue', 'book', st.total, 'Câu hỏi') +
     '<div class="stat">' + donut(st.acc, '#f2f2f2', 58, 7, '') + '<div><div class="val">' + st.acc + '%</div><div class="lbl">Độ chính xác</div></div></div>' +
     stat('st-gold', 'trophy', best, 'Điểm cao nhất') +
-    stat('st-red', 'flame', str + '<small>ngày</small>', 'Chuỗi học tập') +
+    stat(str > 0 ? 'st-red hot' : 'st-red', 'flame', str + '<small>ngày</small>', 'Chuỗi học tập') +
   '</section>' +
 
   '<div class="grid2">' +
@@ -838,10 +909,20 @@ function viewQuiz(){
     '<span>' + done + ' đã làm</span>' +
   '</div>';
 
+  var retryBtn = '';
+  if(S.mode !== 'exam'){
+    var ow = S.onlyWrong; S.onlyWrong = false;
+    var scopeDone = list().filter(hasAns).length;
+    S.onlyWrong = ow;
+    retryBtn = S.confirmRetry
+      ? '<button class="btn btn-danger btn-sm" data-act="retry">Xác nhận làm lại (xoá ' + scopeDone + ' câu)</button><button class="btn btn-ghost btn-sm" data-act="retry-cancel">Huỷ</button>'
+      : '<button class="btn btn-ghost" data-act="retry-ask"' + (scopeDone ? '' : ' disabled') + '>Làm lại từ đầu</button>';
+  }
+
   var nav = '<div class="qnav">' +
     '<button class="btn btn-ghost" data-act="prev"' + (S.i === 0 ? ' disabled' : '') + '>Câu trước</button>' +
     '<button class="btn" data-act="next"' + (S.i === L.length - 1 ? ' disabled' : '') + '>Câu tiếp</button>' +
-    '<span class="spacer"></span>' +
+    '<span class="spacer"></span>' + retryBtn +
     (S.mode === 'exam' ? (S.ex.submitted ? '<button class="btn" data-act="new-exam">Làm đề mới</button>' : '<button class="btn" data-act="submit">Nộp bài</button>') : '') +
   '</div>';
 
@@ -1000,8 +1081,10 @@ function applySearch(){
   }
 }
 
+var lastKey = '';
 function render(){
-  byId('main').innerHTML = (S.view === 'quiz') ? viewQuiz()
+  var m = byId('main');
+  m.innerHTML = (S.view === 'quiz') ? viewQuiz()
     : (S.view === 'key') ? viewKey()
     : (S.view === 'result') ? viewResult()
     : (S.view === 'stats') ? viewStats()
@@ -1009,12 +1092,22 @@ function render(){
     : viewHome();
   renderSide();
   if(S.view === 'key' && S.search) applySearch();
+  var key = [S.view, S.mode, S.ch, S.sub, S.i, S.keyCh, S.onlyWrong, S.submitted, S.ex && S.ex.submitted].join('|');
+  if(key !== lastKey){
+    lastKey = key;
+    m.classList.remove('enter'); void m.offsetWidth; m.classList.add('enter');
+  }
 }
 
 document.addEventListener('click', function(ev){
   var el = ev.target.closest('[data-act]');
   if(!el) return;
   var act = el.getAttribute('data-act');
+
+  if(act === 'menu-toggle'){ setMenu(!document.body.classList.contains('menu-open')); return; }
+  if(act === 'menu-close'){ setMenu(false); return; }
+  if(act === 'nav'){ setMenu(false); }
+  if(act !== 'retry-ask' && act !== 'retry') S.confirmRetry = false;
 
   if(act === 'nav'){ navTo(el.getAttribute('data-id')); }
   else if(act === 'theme'){ S.theme = el.getAttribute('data-t') === 'light' ? 'light' : 'dark'; applyTheme(); save(); render(); }
@@ -1051,9 +1144,12 @@ document.addEventListener('click', function(ev){
     S.i = 0; S.onlyWrong = false; save(); go('#/quiz/0/1');
   }
   else if(act === 'new-exam'){ newExam(); }
+  else if(act === 'retry-ask'){ S.confirmRetry = true; renderQuizKeepScroll(); }
+  else if(act === 'retry-cancel'){ renderQuizKeepScroll(); }
   else if(act === 'show-all'){ S.onlyWrong = false; S.i = 0; go('#/quiz/0/1'); window.scrollTo(0, 0); }
   else if(act === 'retry'){
     if(S.mode === 'exam'){ newExam(); return; }
+    S.onlyWrong = false;
     var L = list();
     L.forEach(function(q){ delete AN()[q.n]; });
     S.submitted = false; S.onlyWrong = false; S.i = 0;
@@ -1095,13 +1191,6 @@ document.getElementById('main').addEventListener('input', function(ev){
   }
 });
 
-byId('gsearch').addEventListener('submit', function(ev){
-  ev.preventDefault();
-  S.search = byId('gq').value;
-  S.keyCh = 0;
-  go('#/key/0');
-  window.scrollTo(0, 0);
-});
 
 setInterval(function(){
   if(document.visibilityState === 'visible' && S.view === 'quiz'){
@@ -1125,6 +1214,7 @@ document.addEventListener('keydown', function(ev){
   else if(ev.key === 'ArrowLeft'){ next(-1); ev.preventDefault(); }
 });
 
+document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape') setMenu(false); });
 applyTheme();
 (function(){ var v = byId('bgv'); if(!v) return; v.muted = true; if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){ v.pause(); return; } var p = v.play(); if(p && p.catch) p.catch(function(){}); })();
 window.addEventListener('hashchange', route);
