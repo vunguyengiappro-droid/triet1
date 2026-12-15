@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0d0d0e">
-<title>StudyVerse · 302 câu trắc nghiệm Triết học Mác – Lênin</title>
+<title>Bac'sGiap · 302 câu trắc nghiệm Triết học Mác – Lênin</title>
 <script>try{var t=(JSON.parse(localStorage.getItem("thmln302.v1")||"{}")).theme;document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -504,6 +504,64 @@ html[data-theme="light"] body .side{background:rgba(255,255,255,.58)}
 /* giữ chữ dễ đọc trên nền video */
 .card,.stat,.qcard,.hero,.quizhead,.exps{text-shadow:0 1px 3px rgba(0,0,0,.35)}
 html[data-theme="light"] .card,html[data-theme="light"] .stat,html[data-theme="light"] .qcard,html[data-theme="light"] .quizhead,html[data-theme="light"] .exps{text-shadow:none}
+
+/* ---------- tiến trình phát sáng & sinh động ---------- */
+@keyframes dnDraw{from{stroke-dashoffset:var(--c)}}
+@keyframes dnSpin{from{transform:rotate(0deg)}}
+@keyframes dnGlow{0%,100%{filter:drop-shadow(0 0 3px var(--gl)) drop-shadow(0 0 8px var(--gl))}50%{filter:drop-shadow(0 0 6px var(--gl)) drop-shadow(0 0 16px var(--gl))}}
+@keyframes dnHalo{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:.75;transform:scale(1.35)}}
+@keyframes spDraw{from{clip-path:inset(-20px 100% -20px 0)}to{clip-path:inset(-20px -20px -20px -20px)}}
+@keyframes spGlow{0%,100%{filter:drop-shadow(0 0 3px rgba(255,255,255,.55))}50%{filter:drop-shadow(0 0 8px rgba(255,255,255,.95))}}
+@keyframes spDot{0%,100%{box-shadow:0 0 6px 2px rgba(255,255,255,.7),0 0 14px 4px rgba(255,255,255,.3)}50%{box-shadow:0 0 10px 4px rgba(255,255,255,.95),0 0 24px 8px rgba(255,255,255,.45)}}
+@keyframes sbShine{0%{background-position:160% 0}100%{background-position:-60% 0}}
+
+/* vòng tròn */
+.donut svg{overflow:visible}
+@keyframes dnPulse{0%,100%{opacity:.55}50%{opacity:1}}
+.dn-glow{animation:dnPulse 2.6s ease-in-out infinite}
+.dn-gl1{opacity:.3}.dn-gl2{opacity:.14}
+#main.enter .dn-arc,#main.enter .dn-gl{animation:dnDraw 1.1s var(--ease) backwards}
+.dn-head{transform:rotate(var(--a,0deg))}
+#main.enter .dn-head{animation:dnSpin 1.1s var(--ease) backwards}
+.dn-halo{transform-box:fill-box;transform-origin:center;animation:dnHalo 1.8s ease-in-out infinite}
+.donut-in{text-shadow:0 0 14px rgba(255,255,255,.35)}
+
+/* đường biểu đồ 7 ngày */
+.spark{position:relative}
+.spark svg{overflow:visible;animation:spGlow 2.6s ease-in-out infinite}
+.spark svg .sp-line{filter:none}
+#main.enter .spark svg{animation:spDraw 1.2s var(--ease) backwards,spGlow 2.6s ease-in-out infinite}
+.sp-dot{position:absolute;right:-4px;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#fff;pointer-events:none;animation:spDot 1.8s ease-in-out infinite}
+
+/* thanh xanh/đỏ (đúng/sai) */
+.stack-bar{overflow:visible;gap:2px}
+.stack-bar>i{position:relative;border-radius:99px;display:block;height:100%}
+.stack-bar .ok{background:linear-gradient(90deg,#1fa86b,#5ff0b0);box-shadow:0 0 8px rgba(52,211,153,.7),0 0 18px rgba(52,211,153,.35)}
+.stack-bar .no{background:linear-gradient(90deg,#d94a4a,#ff9a9a);box-shadow:0 0 8px rgba(248,113,113,.7),0 0 18px rgba(248,113,113,.35)}
+.stack-bar>i::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);background-size:220% 100%;background-repeat:no-repeat;mix-blend-mode:overlay;animation:sbShine 2.4s linear infinite}
+
+/* thanh ngang: đậm và sáng hơn */
+.pbar,.railbar,.quizhead .bar{height:8px}
+.pbar>i,.railbar>i,.quizhead .bar>i{background:linear-gradient(90deg,#6c6c72,#fff 85%);box-shadow:0 0 10px rgba(255,255,255,.65),0 0 26px rgba(255,255,255,.3)}
+.pbar>i::before,.railbar>i::before,.quizhead .bar>i::before{animation-duration:1.8s}
+
+/* giao diện sáng: bóng đổ tối thay cho ánh sáng */
+html[data-theme="light"] .dn-glow{display:none}
+html[data-theme="light"] .donut-in{text-shadow:none}
+html[data-theme="light"] .spark svg{animation:none;filter:drop-shadow(0 0 4px rgba(0,0,0,.25))}
+html[data-theme="light"] .sp-dot{background:#111;animation:none;box-shadow:0 0 8px 2px rgba(0,0,0,.35)}
+html[data-theme="light"] .sp-line{stroke:#222}
+html[data-theme="light"] .dn-halo{fill-opacity:.5}
+html[data-theme="light"] .pbar>i,html[data-theme="light"] .railbar>i,html[data-theme="light"] .quizhead .bar>i{background:linear-gradient(90deg,#777,#111)}
+
+html[data-theme="light"] .dn-arc[stroke="#f2f2f2"]{stroke:#1f1f22}
+html[data-theme="light"] .dn-halo[fill="#f2f2f2"]{fill:#1f1f22}
+html[data-theme="light"] .dn-head circle:not(.dn-halo){fill:#fff}
+@media (prefers-reduced-motion:reduce){
+  .dn-glow,.spark svg,.dn-halo,.sp-dot,.stack-bar>i::before{animation:none!important}
+  #main.enter .dn-arc,#main.enter .dn-gl,#main.enter .dn-head,#main.enter .spark svg{animation:none!important}
+}
+@media print{.dn-glow{display:none}.spark svg{filter:none;animation:none}.sp-dot{display:none}}
 </style>
 </head>
 <body>
@@ -701,11 +759,20 @@ function stats(){
 function pctOf(n, t){ return t ? Math.round(n / t * 100) : 0; }
 function donut(p, color, size, sw, inner){
   p = Math.max(0, Math.min(100, p));
-  var r = (size - sw) / 2, c = 2 * Math.PI * r, off = c * (1 - p / 100), h = size / 2;
-  return '<div class="donut" style="width:' + size + 'px;height:' + size + 'px">' +
+  var r = (size - sw) / 2, c = 2 * Math.PI * r, off = c * (1 - p / 100), h = size / 2, ang = p * 3.6;
+  var head = (p > 0 && p < 100)
+    ? '<g class="dn-head" style="--a:' + ang.toFixed(1) + 'deg;transform-origin:' + h + 'px ' + h + 'px">' +
+      '<circle class="dn-halo" cx="' + h + '" cy="' + (h - r) + '" r="' + (sw * 0.95).toFixed(1) + '" fill="' + color + '"/>' +
+      '<circle cx="' + h + '" cy="' + (h - r) + '" r="' + Math.max(1.6, sw * 0.3).toFixed(1) + '" fill="#fff"/></g>'
+    : '';
+  return '<div class="donut" style="width:' + size + 'px;height:' + size + 'px;--gl:' + color + '">' +
     '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '">' +
-    '<circle cx="' + h + '" cy="' + h + '" r="' + r + '" fill="none" stroke="var(--track)" stroke-width="' + sw + '"/>' +
-    '<circle cx="' + h + '" cy="' + h + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '" transform="rotate(-90 ' + h + ' ' + h + ')"/>' +
+    '<circle class="dn-track" cx="' + h + '" cy="' + h + '" r="' + r + '" fill="none" stroke="var(--track)" stroke-width="' + sw + '"/>' +
+    '<g class="dn-glow">' +
+    '<circle class="dn-gl dn-gl2" cx="' + h + '" cy="' + h + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + (sw * 2.2).toFixed(1) + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '" style="--c:' + c.toFixed(2) + '" transform="rotate(-90 ' + h + ' ' + h + ')"/>' +
+    '<circle class="dn-gl dn-gl1" cx="' + h + '" cy="' + h + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + (sw * 1.5).toFixed(1) + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '" style="--c:' + c.toFixed(2) + '" transform="rotate(-90 ' + h + ' ' + h + ')"/></g>' +
+    '<circle class="dn-arc" cx="' + h + '" cy="' + h + '" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '" style="--c:' + c.toFixed(2) + '" transform="rotate(-90 ' + h + ' ' + h + ')"/>' +
+    head +
     '</svg><span class="donut-in">' + (inner || '') + '</span></div>';
 }
 function sparkline(){
@@ -719,11 +786,15 @@ function sparkline(){
     d += ' C' + mx + ' ' + pts[i - 1][1] + ',' + mx + ' ' + pts[i][1] + ',' + pts[i][0] + ' ' + pts[i][1];
   }
   var area = d + ' L' + W + ' ' + H + ' L0 ' + H + ' Z';
+  var lastY = pts[pts.length - 1][1];
   return '<div class="spark"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
-    '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f2f2" stop-opacity=".22"/><stop offset="1" stop-color="#f2f2f2" stop-opacity="0"/></linearGradient></defs>' +
-    '<path d="' + area + '" fill="url(#sg)"/><path d="' + d + '" fill="none" stroke="#cfcfd3" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>' +
+    '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2f2f2" stop-opacity=".38"/><stop offset="1" stop-color="#f2f2f2" stop-opacity="0"/></linearGradient>' +
+    '<linearGradient id="sl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + W + '" y2="0"><stop offset="0" stop-color="#8a8a8f"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>' +
+    '<path d="' + area + '" fill="url(#sg)"/><path class="sp-line" d="' + d + '" fill="none" stroke="url(#sl)" stroke-width="2.75" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>' +
+    '<i class="sp-dot" style="top:' + lastY.toFixed(1) + 'px"></i>' +
     '<small>Số lần trả lời trong 7 ngày gần nhất</small></div>';
 }
+
 
 var COLS = (function(){
   var s = '<polygon points="70,150 230,98 390,150" fill="rgba(255,235,210,.16)"/><rect x="66" y="150" width="328" height="7" rx="2" fill="rgba(255,235,210,.24)"/>';
@@ -759,7 +830,7 @@ function renderSide(){
       (it[0] === 'wrong' && wrongN ? '<em class="badge" style="font-style:normal">' + wrongN + '</em>' : '') + '</button>';
   }).join('');
   byId('side').innerHTML =
-    '<div class="brand"><span class="brand-mark">' + ic('cap', 22) + '</span><span><b>StudyVerse</b><em>Học thông minh hơn</em></span>' +
+    '<div class="brand"><span class="brand-mark">' + ic('cap', 22) + '</span><span><b>Bac\'sGiap</b><em>Học thông minh hơn</em></span>' +
       '<button class="side-x" type="button" data-act="menu-close" aria-label="Đóng menu">' + ic('x', 18) + '</button></div>' +
     '<nav class="menu">' + menu + '</nav>' +
     '<div class="side-card"><span class="sc-ic">' + ic('trophy', 26) + '</span><b>Cố lên!</b><span>Bạn làm được mà!</span><span class="hrt">' + ic('heart', 16) + '</span></div>' +
