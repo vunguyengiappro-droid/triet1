@@ -653,7 +653,7 @@ html[data-theme="light"] .dn-head circle:not(.dn-halo){fill:#fff}
 /* màn chào mở đầu kiểu iPhone (điện thoại) */
 #intro{display:none}
 html.intro-on{overflow:hidden}
-html.intro-on #intro{display:flex;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:transparent;opacity:1;transition:opacity .7s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.intro-on #intro{display:flex;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;background:transparent;opacity:1;transition:opacity .55s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #intro.out{opacity:0;pointer-events:none}
 #intro .hi{filter:drop-shadow(0 2px 14px rgba(0,0,0,.55));font-family:"Dancing Script","Snell Roundhand","Apple Chancery",cursive;font-weight:600;font-size:clamp(60px,21vw,120px);line-height:1.3;padding:0 .15em;white-space:nowrap;color:#fff;letter-spacing:.01em;
   background:linear-gradient(100deg,#fff 0%,#e9e9ee 45%,#9aa0b4 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
@@ -691,7 +691,10 @@ html.intro-on #intro{display:flex;position:fixed;inset:0;z-index:99999;align-ite
 #main.enter .chrow:nth-child(1){animation-delay:.05s}#main.enter .chrow:nth-child(2){animation-delay:.1s}
 #main.enter .chrow:nth-child(3){animation-delay:.15s}#main.enter .chrow:nth-child(4){animation-delay:.2s}
 #main.enter .chrow:nth-child(n+5){animation-delay:.25s}
-html.intro-done .app{animation:appReveal 1s var(--ease) backwards}
+html.intro-hide .app{opacity:0;visibility:hidden}
+html.intro-done .topbar>*{animation:mfIn2 .75s var(--ease) backwards}
+html.intro-done .topbar>*:nth-child(2){animation-delay:.08s}
+html.intro-done .topbar>*:nth-child(3){animation-delay:.16s}
 
 .btn,.mode,.opt,.mi,.fbtn,.tab,.cell,.seg button,.numbers button,.pill,.hamb{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .btn,.mode,.mi,.fbtn,.tab,.cell,.pill,.hamb,.seg button,.numbers button{transition:transform .25s var(--ease),background .25s ease,color .25s ease,border-color .25s ease,box-shadow .3s ease,filter .25s ease}
@@ -718,10 +721,11 @@ html.intro-done .app{animation:appReveal 1s var(--ease) backwards}
   if(!mob||seen||calm)return;
   try{sessionStorage.setItem("introSeen","1")}catch(e){}
   var box=document.getElementById("intro"),el=document.getElementById("introTxt"),words=["Hello","Xin chào"],done=false,timers=[];
-  d.classList.add("intro-on");
+  d.classList.add("intro-on","intro-hide");
   function later(f,ms){timers.push(setTimeout(f,ms))}
   function finish(){
-    if(done)return;done=true;timers.forEach(clearTimeout);d.classList.add("intro-done");
+    if(done)return;done=true;timers.forEach(clearTimeout);d.classList.remove("intro-hide");d.classList.add("intro-done");
+    var mm=document.getElementById("main");if(mm){mm.classList.remove("enter");void mm.offsetWidth;mm.classList.add("enter")}
     box.classList.add("out");
     setTimeout(function(){d.classList.remove("intro-on");box.parentNode&&box.parentNode.removeChild(box)},750);
   }
