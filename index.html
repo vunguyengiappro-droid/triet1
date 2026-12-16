@@ -562,13 +562,21 @@ html[data-theme="light"] .dn-head circle:not(.dn-halo){fill:#fff}
   #main.enter .dn-arc,#main.enter .dn-gl,#main.enter .dn-head,#main.enter .spark svg{animation:none!important}
 }
 @media print{.dn-glow{display:none}.spark svg{filter:none;animation:none}.sp-dot{display:none}}
+
+/* nền video nét hơn trên điện thoại */
+.bgvideo{object-position:center center;transform:translateZ(0);-webkit-transform:translateZ(0);backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
+@media (max-width:900px),(hover:none) and (pointer:coarse){
+  .bgvideo{filter:contrast(1.06) saturate(1.08);image-rendering:-webkit-optimize-contrast;image-rendering:high-quality}
+  .bgshade{background:linear-gradient(180deg,rgba(6,6,7,.10),rgba(6,6,7,.26))}
+  html[data-theme="light"] .bgshade{background:linear-gradient(180deg,rgba(245,245,247,.10),rgba(245,245,247,.22))}
+}
 </style>
 </head>
 <body>
-<video class="bgvideo" id="bgv" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+<video class="bgvideo" id="bgv" autoplay muted loop playsinline webkit-playsinline disablepictureinpicture disableremoteplayback preload="auto" aria-hidden="true"></video>
 <script>
 (function(){
-  var V={desktop:"https://files.catbox.moe/iu3t6b.mp4",mobile:"https://files.catbox.moe/37w5p1.mp4"};
+  var V={desktop:"https://files.catbox.moe/iu3t6b.mp4",mobile:"https://files.catbox.moe/eaxjzg.mov"};
   var v=document.getElementById("bgv"),cur="";
   function isMobile(){
     var ua=/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent);
@@ -583,6 +591,9 @@ html[data-theme="light"] .dn-head circle:not(.dn-halo){fill:#fff}
     var p=v.play();if(p&&p.catch)p.catch(function(){});
   }
   apply();
+  function kick(){if(v.paused){var p=v.play();if(p&&p.catch)p.catch(function(){})}}
+  ["touchstart","click","scroll"].forEach(function(e){window.addEventListener(e,kick,{once:true,passive:true})});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)kick()});
   var t;window.addEventListener("resize",function(){clearTimeout(t);t=setTimeout(apply,250)});
 })();
 </script>
