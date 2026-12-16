@@ -570,6 +570,85 @@ html[data-theme="light"] .dn-head circle:not(.dn-halo){fill:#fff}
   .bgshade{background:linear-gradient(180deg,rgba(6,6,7,.10),rgba(6,6,7,.26))}
   html[data-theme="light"] .bgshade{background:linear-gradient(180deg,rgba(245,245,247,.10),rgba(245,245,247,.22))}
 }
+
+/* gom hero + thống kê vào một ô (điện thoại) */
+.herobox{display:contents}
+@media (max-width:640px){
+  .herobox{display:block;position:relative;overflow:hidden;border-radius:26px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(7px) saturate(140%);backdrop-filter:blur(7px) saturate(140%)}
+  .herobox .hero{border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:22px 20px 14px}
+  .herobox .hero h1{font-size:28px;margin-bottom:6px}
+  .herobox .hero p{font-size:14.5px;margin-bottom:14px}
+  .herobox .hero .btn{padding:10px 18px;font-size:14px}
+  .herobox .stats{margin:0;padding:0 12px 14px;gap:8px;grid-template-columns:1fr 1fr}
+  .herobox .stat{flex-direction:row;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid var(--line);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;min-width:0}
+  .herobox .st-ic{width:38px;height:38px;border-radius:12px}
+  .herobox .st-ic svg{width:20px;height:20px}
+  .herobox .stat .donut{width:38px!important;height:38px!important;flex:none}
+  .herobox .stat .donut svg{width:100%;height:100%}
+  .herobox .stat .val{font-size:20px}
+  .herobox .stat .val small{font-size:11px}
+  .herobox .stat .lbl{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .herobox .stat>div:last-child{min-width:0}
+  html[data-theme="light"] .herobox .stat{background:rgba(255,255,255,.45)}
+}
+
+.hero-modes{display:none}
+@media (max-width:640px){
+  .herobox .hero-modes{display:block;padding:0 12px 14px}
+  .herobox .hero-modes .modes{gap:8px}
+  .herobox .hero-modes .mode{min-height:0;padding:12px;border-radius:14px;gap:2px;position:relative}
+  .herobox .hero-modes .m-ic{width:34px;height:34px;border-radius:11px}
+  .herobox .hero-modes .m-ic svg{width:18px;height:18px}
+  .herobox .hero-modes .mode b{margin-top:6px;font-size:15px}
+  .herobox .hero-modes .mode small{font-size:11px;line-height:1.35}
+  .herobox .hero-modes .mode .go{position:absolute;top:10px;right:10px;width:24px;height:24px;margin:0}
+  .modes-card{display:none}
+}
+
+/* gom toàn bộ trang chủ vào một ô (điện thoại) */
+@media (max-width:640px){
+  .herobox .grid2,.herobox .grid2.even{margin:0;gap:0}
+  .herobox .card{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:16px;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .herobox .card:hover{box-shadow:none;transform:none;border-color:var(--line)}
+  .herobox .card-h{margin-bottom:12px}
+  .herobox .prog{flex-direction:row;align-items:center;gap:16px}
+  .herobox .quote{background:none}
+  .herobox .quote p{margin-top:22px}
+}
+
+/* ô nhỏ góc phải (điện thoại) */
+.mini-panel{display:none}
+@media (max-width:640px){
+  .herobox .stats,.herobox .prog-card,.herobox .quick-card{display:none}
+  .herobox .hero{align-items:flex-start;gap:10px;padding:16px 14px 14px 18px}
+  .herobox .hero-text{flex:1;min-width:0}
+  .herobox .hero h1{font-size:24px}
+  .herobox .hero p{font-size:13px;margin-bottom:12px}
+  .herobox .hero .btn{padding:9px 14px;font-size:13px;gap:6px}
+  .mini-panel{display:block;flex:none;width:138px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:10.5px;line-height:1.25}
+  .mp-row{display:flex;justify-content:space-between;align-items:baseline;gap:6px;padding:2.5px 0;color:var(--ink-3)}
+  .mp-row b{color:var(--ink);font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mp-sep{height:1px;background:var(--line);margin:5px 0}
+  .mp-trio{display:flex;justify-content:space-between;text-align:center;font-weight:800;font-size:13px}
+  .mp-trio i{display:block;font-style:normal;font-weight:500;font-size:9.5px;color:var(--ink-3)}
+  .mp-trio .g{color:var(--green)}.mp-trio .r{color:var(--red)}
+  html[data-theme="light"] .mini-panel{background:rgba(255,255,255,.5)}
+}
+
+@media (max-width:640px){
+  .mini-panel{width:152px}
+  .mp-row{align-items:center;gap:6px}
+  .mp-ic{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.1);color:var(--ink)}
+  .mp-ic .donut{width:24px!important;height:24px!important}
+  .mp-ic .donut svg{width:100%;height:100%}
+  .mp-l{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mp-row.hot .mp-ic{color:#fb923c;background:rgba(251,146,60,.16)}
+  .mp-trio{align-items:flex-start}
+  .mp-m{display:grid;justify-items:center;gap:2px}
+  .mp-m i{font-style:normal;font-weight:500;font-size:9.5px;color:var(--ink-3)}
+  .mp-pct{font-size:8px;font-weight:800;color:var(--ink)}
+  .mp-m .donut-in{font-size:8px}
+}
 </style>
 </head>
 <body>
@@ -887,16 +966,31 @@ function viewHome(){
   function mode(cls, icon, title, desc, id){
     return '<button class="mode ' + cls + '" data-act="nav" data-id="' + id + '"><span class="m-ic">' + ic(icon, 24) + '</span><b>' + title + '</b><small>' + desc + '</small><span class="go">' + ic('arrow', 15) + '</span></button>';
   }
+  function mrow(icn, l, v, cls){ return '<div class="mp-row ' + (cls || '') + '"><span class="mp-ic">' + icn + '</span><span class="mp-l">' + l + '</span><b>' + v + '</b></div>'; }
+  function mdn(p, color, inner){ return donut(p, color, 24, 4, inner || ''); }
+  function mmini(label, p, color, cls){ return '<div class="mp-m ' + cls + '">' + donut(p, color, 34, 4, '<span class="mp-pct">' + p + '%</span>') + '<i>' + label + '</i></div>'; }
   function mini(label, p, color){
     return '<div class="mini">' + donut(p, color, 74, 8, p + '%') + '<span>' + label + '</span></div>';
   }
 
   return '' +
+  '<div class="herobox">' +
   '<section class="hero">' +
     '<div class="hero-text"><h1>Triết học <span class="grad">Mác-Lênin</span></h1>' +
       '<p>Chinh phục ' + st.total + ' câu hỏi – Vững vàng đạt điểm cao!</p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="start" data-ch="0">' + 'Bắt đầu học ngay' + ' ' + ic('arrow', 17) + '</button>' +
       '</div></div>' +
+    '<div class="mini-panel">' +
+      mrow(ic('book', 14), 'Câu hỏi', st.total) +
+      mrow(mdn(st.acc, '#f2f2f2'), 'Chính xác', st.acc + '%') +
+      mrow(ic('trophy', 14), 'Cao nhất', best) +
+      mrow(ic('flame', 14), 'Chuỗi', str + ' ngày', str > 0 ? 'hot' : '') +
+      mrow(mdn(st.prog, '#f2f2f2'), 'Tiến độ', st.prog + '%') +
+      mrow(ic('check', 14), 'Đã học', st.done + '/' + st.total) +
+      mrow(ic('clock', 14), 'Thời gian', fmtTime(S.secs)) +
+      '<div class="mp-sep"></div>' +
+      '<div class="mp-trio">' + mmini('Đúng', pctOf(st.right, st.total), 'var(--green)', 'g') + mmini('Sai', pctOf(st.wrong, st.total), 'var(--red)', 'r') + mmini('Chưa', pctOf(st.todo, st.total), '#cfcfd3', 't') + '</div>' +
+    '</div>' +
   '</section>' +
 
   '<section class="stats">' +
@@ -905,13 +999,17 @@ function viewHome(){
     stat('st-gold', 'trophy', best, 'Điểm cao nhất') +
     stat(str > 0 ? 'st-red hot' : 'st-red', 'flame', str + '<small>ngày</small>', 'Chuỗi học tập') +
   '</section>' +
+  '<div class="hero-modes"><div class="modes">' +
+      mode('m-pri', 'file', 'Luyện đề', 'Làm theo chương, xem lời giải ngay sau mỗi câu', 'practice') +
+      mode('m-pri', 'timer', 'Thi thử', 'Đề ' + EXAM_N + ' câu bốc ngẫu nhiên, nộp bài mới có đáp án', 'exam') +
+  '</div></div>' +
 
   '<div class="grid2">' +
-    '<section class="card"><h2 class="card-h">' + ic('zap', 19) + 'Chế độ học tập</h2><div class="modes">' +
+    '<section class="card modes-card"><h2 class="card-h">' + ic('zap', 19) + 'Chế độ học tập</h2><div class="modes">' +
       mode('m-pri', 'file', 'Luyện đề', 'Làm theo chương, xem lời giải ngay sau mỗi câu', 'practice') +
       mode('m-pri', 'timer', 'Thi thử', 'Đề ' + EXAM_N + ' câu bốc ngẫu nhiên, nộp bài mới có đáp án', 'exam') +
     '</div></section>' +
-    '<section class="card"><h2 class="card-h">' + ic('chart', 19) + 'Tiến độ học tập<button class="more" data-act="nav" data-id="stats">Xem chi tiết ' + ic('arrow', 13) + '</button></h2>' +
+    '<section class="card prog-card"><h2 class="card-h">' + ic('chart', 19) + 'Tiến độ học tập<button class="more" data-act="nav" data-id="stats">Xem chi tiết ' + ic('arrow', 13) + '</button></h2>' +
       '<div class="prog">' + donut(st.prog, '#f2f2f2', 104, 11, '<span><span style="font-size:22px">' + st.prog + '%</span><br><small style="font-weight:500;color:var(--ink-3);font-size:11px">Hoàn thành</small></span>') +
       '<div class="prog-rows">' +
         '<div class="prow"><span class="pi">' + ic('check', 17) + '</span><div><small>Đã học</small><b>' + st.done + ' / ' + st.total + ' câu</b></div></div>' +
@@ -921,12 +1019,13 @@ function viewHome(){
   '</div>' +
 
   '<div class="grid2 even">' +
-    '<section class="card"><h2 class="card-h">' + ic('chart', 19) + 'Thống kê nhanh</h2><div class="minis">' +
+    '<section class="card quick-card"><h2 class="card-h">' + ic('chart', 19) + 'Thống kê nhanh</h2><div class="minis">' +
       mini('Đúng', pctOf(st.right, st.total), 'var(--green)') +
       mini('Sai', pctOf(st.wrong, st.total), 'var(--red)') +
       mini('Chưa làm', pctOf(st.todo, st.total), '#cfcfd3') +
     '</div></section>' +
     '<section class="card quote"><p>Các nhà triết học chỉ giải thích thế giới bằng nhiều cách khác nhau, vấn đề là cải tạo thế giới.</p><cite>— Karl Marx, Luận cương về Feuerbach</cite></section>' +
+  '</div>' +
   '</div>';
 }
 
