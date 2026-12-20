@@ -791,6 +791,19 @@ html[data-theme="light"] .mode.m-pri{
     inset 0 -14px 24px -14px rgba(0,0,0,.18);
 }
 @media (hover:none){.mode:hover,.mode.m-pri:hover{transform:none}}
+
+/* ---- làm lại câu sai + tự động lưu ---- */
+.resume{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.resume .rs-main{flex:1;min-width:220px}
+.resume .card-h{margin-bottom:6px}
+.resume .rs-line{margin:0;font-size:14.5px;color:var(--ink-2)}
+.resume .rs-line b{color:var(--ink)}
+.resume .rs-line small,.resume .rs-note{font-size:12.5px;color:var(--ink-3)}
+.resume .rs-note{margin:6px 0 0}
+.resume .rs-act{display:flex;gap:8px;flex-wrap:wrap}
+.autosave{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.autosave.bad{color:var(--red)}
+@media(max-width:560px){.resume .rs-act{width:100%}.resume .rs-act .btn{flex:1}.quizhead{flex-wrap:wrap;row-gap:6px}}
 </style>
 </head>
 <body>
@@ -891,7 +904,7 @@ var EXAM_N = 40;
 
 var S = {
   view:'home', shuf:0, ch:0, sub:null, i:0, src:'all',
-  ans:{}, live:true, submitted:false, onlyWrong:false,
+  ans:{}, live:true, submitted:false, onlyWrong:false, redo:null, pos:null, savedAt:0, saveFail:false,
   keyCh:0, search:'',
   mode:'practice', ex:{ids:[], ans:{}, submitted:false}, days:{}, secs:0, best:null, theme:'dark', confirmReset:false, confirmRetry:false
 };
@@ -910,12 +923,31 @@ try{
     if(o && o.theme === 'light') S.theme = 'light';
     if(o && o.shuf) S.shuf = o.shuf;
     if(o && o.seq) S.seq = true;
+    if(o && o.redo && o.redo.ids && o.redo.ids.length){
+      S.redo = {ids:o.redo.ids.filter(function(n){ return !!qOf(n); }), round:o.redo.round || 1};
+      if(!S.redo.ids.length) S.redo = null;
+    }
+    if(o && o.pos){
+      S.pos = o.pos;
+      if(o.pos.mode !== 'exam'){
+        S.src = o.pos.src || 'all';
+        S.sub = (o.pos.sub == null) ? null : o.pos.sub;
+        S.onlyWrong = !!o.pos.onlyWrong;
+        S.submitted = !!o.pos.submitted;
+      }
+    }
+    if(o && typeof o.savedAt === 'number') S.savedAt = o.savedAt;
   }
 }catch(e){}
 if(!S.seq && !S.shuf) S.shuf = newSeed();   /* mặc định: ngẫu nhiên */
 
 function save(){
-  try{ localStorage.setItem(STORE, JSON.stringify({ans:S.ans, live:S.live, days:S.days, secs:S.secs, best:S.best, theme:S.theme, shuf:S.shuf, seq:S.seq, ex:S.ex, mode:S.mode})); }catch(e){}
+  try{
+    S.savedAt = Date.now();
+    if(S.view === 'quiz') S.pos = {mode:S.mode, ch:S.ch, sub:S.sub, src:S.src, i:S.i, onlyWrong:S.onlyWrong, submitted:S.submitted};
+    localStorage.setItem(STORE, JSON.stringify({ans:S.ans, live:S.live, days:S.days, secs:S.secs, best:S.best, theme:S.theme, shuf:S.shuf, seq:S.seq, ex:S.ex, mode:S.mode, redo:S.redo, pos:S.pos, savedAt:S.savedAt}));
+    S.saveFail = false;
+  }catch(e){ S.saveFail = true; }
 }
 function esc(s){
   return String(s).replace(/[&<>"]/g, function(c){
@@ -937,15 +969,16 @@ function dnum(q){ return q.dn || q.n; }
 function srcOk(q){ return S.src === 'all' || q.src === S.src; }
 function list(){
   var isEx = (S.mode === 'exam' && (S.view === 'quiz' || S.view === 'result'));
-  var base = isEx ? S.ex.ids.map(qOf).filter(Boolean) : DATA;
+  var inRedo = !isEx && !!S.redo;
+  var base = isEx ? S.ex.ids.map(qOf).filter(Boolean) : (inRedo ? S.redo.ids.map(qOf).filter(Boolean) : DATA);
   var out = base.filter(function(q){
-    if(!isEx && !srcOk(q)) return false;
+    if(!isEx && !inRedo && !srcOk(q)) return false;
     if(S.onlyWrong && !(hasAns(q) && AN()[q.n] !== q.a)) return false;
-    if(S.ch && q.ch !== S.ch) return false;
-    if(S.sub != null && q.sub !== S.sub) return false;
+    if(!inRedo && S.ch && q.ch !== S.ch) return false;
+    if(!inRedo && S.sub != null && q.sub !== S.sub) return false;
     return true;
   });
-  if(!isEx && S.shuf) out.sort(function(a, b){ return rank(a.n) - rank(b.n); });
+  if(!isEx && !inRedo && S.shuf) out.sort(function(a, b){ return rank(a.n) - rank(b.n); });
   return out;
 }
 /* thứ tự ngẫu nhiên cố định theo S.shuf, giữ nguyên khi chuyển câu hay tải lại */
@@ -1128,6 +1161,89 @@ function applyTheme(){
   var m = document.querySelector('meta[name=theme-color]');
   if(m) m.setAttribute('content', S.theme === 'light' ? '#f2f2f2' : '#0d0d0e');
 }
+/* ---------- làm lại câu sai · tiếp tục làm dở ---------- */
+function wrongCountAll(){
+  return DATA.filter(function(q){ return S.ans[q.n] != null && S.ans[q.n] !== q.a; }).length;
+}
+function startRedo(){
+  var ids;
+  if(S.mode === 'exam'){
+    if(!S.ex.submitted) return;
+    var EQ = S.ex.ids.map(qOf).filter(Boolean);
+    ids = EQ.filter(function(q){ return S.ex.ans[q.n] !== q.a; }).map(function(q){ return q.n; });
+    if(!ids.length) return;
+    S.ex = {ids:ids, ans:{}, submitted:false, round:(S.ex.round || 1) + 1};
+    S.onlyWrong = false; S.ch = 0; S.sub = null; S.i = 0;
+  }else{
+    var ow = S.onlyWrong; S.onlyWrong = false;
+    var L = list();
+    S.onlyWrong = ow;
+    ids = L.filter(function(q){ return S.ans[q.n] != null && S.ans[q.n] !== q.a; }).map(function(q){ return q.n; });
+    if(!ids.length) return;
+    if(S.redo) L.forEach(function(q){ if(S.ans[q.n] == null && ids.indexOf(q.n) < 0) ids.push(q.n); });
+    ids.forEach(function(n){ delete S.ans[n]; });
+    S.redo = {ids:ids, round:(S.redo ? S.redo.round : 0) + 1};
+    S.onlyWrong = false; S.submitted = false; S.i = 0;
+  }
+  save();
+  go('#/quiz/' + (S.ch || 0) + '/1');
+  window.scrollTo(0, 0);
+}
+function redoAllWrong(){
+  var ids = DATA.filter(function(q){ return S.ans[q.n] != null && S.ans[q.n] !== q.a; }).map(function(q){ return q.n; });
+  if(S.redo) S.redo.ids.forEach(function(n){ if(S.ans[n] == null && ids.indexOf(n) < 0) ids.push(n); });
+  if(!ids.length) return;
+  ids.forEach(function(n){ delete S.ans[n]; });
+  S.mode = 'practice'; S.src = 'all'; S.ch = 0; S.sub = null; S.onlyWrong = false; S.submitted = false; S.i = 0;
+  S.redo = {ids:ids, round:(S.redo ? S.redo.round : 0) + 1};
+  save();
+  go('#/quiz/0/1');
+  window.scrollTo(0, 0);
+}
+function resumeLast(){
+  var P = S.pos;
+  if(!P) return;
+  if(P.mode === 'exam' && S.ex.ids.length){
+    S.mode = 'exam'; S.onlyWrong = !!P.onlyWrong; S.ch = 0; S.sub = null; S.i = P.i || 0;
+    go('#/quiz/0/' + (S.i + 1));
+  }else{
+    S.mode = 'practice'; S.src = P.src || 'all'; S.ch = P.ch || 0; S.sub = (P.sub == null) ? null : P.sub;
+    S.onlyWrong = !!P.onlyWrong; S.submitted = !!P.submitted; S.i = P.i || 0;
+    go('#/quiz/' + S.ch + '/' + (S.i + 1));
+  }
+  window.scrollTo(0, 0);
+}
+function resumeHtml(){
+  var P = S.pos;
+  var canResume = !!P && !(P.mode === 'exam' && !S.ex.ids.length);
+  var wAll = wrongCountAll();
+  var exW = 0;
+  if(S.ex.ids.length && S.ex.submitted){
+    exW = S.ex.ids.map(qOf).filter(Boolean).filter(function(q){ return S.ex.ans[q.n] !== q.a; }).length;
+  }
+  if(!canResume && !wAll && !exW) return '';
+  var lbl = '';
+  if(canResume){
+    if(P.mode === 'exam'){
+      lbl = (S.ex.round > 1 ? 'Làm lại câu sai đề thi · vòng ' + S.ex.round : 'Thi thử') + ' · đã làm ' + Object.keys(S.ex.ans).length + '/' + S.ex.ids.length + ' câu' + (S.ex.submitted ? ' · đã nộp' : '');
+    }else{
+      var where = S.redo ? 'Làm lại câu sai · vòng ' + S.redo.round : (P.ch ? 'Luyện đề · Chương ' + P.ch : (P.src === 'b334' ? 'Luyện bộ 334 câu' : (P.src === 'b195' ? 'Luyện bộ 195 câu' : 'Luyện đề')));
+      lbl = where + ' · đang ở câu ' + ((P.i || 0) + 1);
+    }
+  }
+  var when = '';
+  if(S.savedAt){
+    try{ when = new Date(S.savedAt).toLocaleString('vi-VN', {hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit'}); }catch(e){}
+  }
+  var btns = '';
+  if(canResume) btns += '<button class="btn" data-act="resume">Tiếp tục làm bài ' + ic('arrow', 16) + '</button>';
+  if(wAll) btns += '<button class="btn btn-ghost" data-act="redo-all">Làm lại câu sai luyện đề (' + wAll + ')</button>';
+  if(exW) btns += '<button class="btn btn-ghost" data-act="redo-exam-home">Làm lại câu sai đề thi (' + exW + ')</button>';
+  return '<section class="card resume"><div class="rs-main"><h2 class="card-h">' + ic('clock', 19) + 'Tiếp tục &amp; ôn câu sai</h2>' +
+    (lbl ? '<p class="rs-line">Đang làm dở: <b>' + esc(lbl) + '</b>' + (when ? ' <small>· lưu lúc ' + esc(when) + '</small>' : '') + '</p>' : '') +
+    '<p class="rs-note">Tiến trình được tự động lưu sau mỗi câu trả lời, đóng trang rồi mở lại vẫn làm tiếp được.</p></div>' +
+    '<div class="rs-act">' + btns + '</div></section>';
+}
 function newExam(){
   var ids = DATA.map(function(q){ return q.n; }), i, j, t;
   for(i = ids.length - 1; i > 0; i--){ j = Math.floor(Math.random() * (i + 1)); t = ids[i]; ids[i] = ids[j]; ids[j] = t; }
@@ -1165,7 +1281,7 @@ function viewHome(){
     return '<div class="mini">' + donut(p, color, 74, 8, p + '%') + '<span>' + label + '</span></div>';
   }
 
-  return '' +
+  return resumeHtml() +
   '<div class="herobox">' +
   '<section class="hero">' +
     '<div class="hero-text"><h1>Triết học <span class="grad">Mác-Lênin</span></h1>' +
@@ -1267,10 +1383,10 @@ function viewSettings(){
 function railHtml(L){
   if(S.mode === 'exam'){
     var dn = L.filter(hasAns).length, pc = L.length ? Math.round(dn / L.length * 100) : 0;
-    return '<aside class="rail"><h3>Thi thử</h3><p style="margin:0 0 14px;color:var(--ink-2);font-size:13.5px">Đề ' + EXAM_N + ' câu bốc ngẫu nhiên từ toàn bộ ngân hàng câu hỏi.</p><div class="railbar"><i style="width:' + pc + '%"></i></div><p style="font-size:12.5px;color:var(--ink-3);margin:8px 0 0">' + dn + '/' + L.length + ' câu đã trả lời</p></aside>';
+    return '<aside class="rail"><h3>Thi thử</h3><p style="margin:0 0 14px;color:var(--ink-2);font-size:13.5px">' + (S.ex.round > 1 ? 'Làm lại các câu sai và bỏ trống của đề trước · vòng ' + S.ex.round + '.' : 'Đề ' + EXAM_N + ' câu bốc ngẫu nhiên từ toàn bộ ngân hàng câu hỏi.') + '</p><div class="railbar"><i style="width:' + pc + '%"></i></div><p style="font-size:12.5px;color:var(--ink-3);margin:8px 0 0">' + dn + '/' + L.length + ' câu đã trả lời</p></aside>';
   }
   var pool = DATA.filter(srcOk), all = pool.length;
-  var html = '<h3>Thứ tự câu</h3><div class="rail-list">' +
+  var html = (S.redo ? '<h3>Làm lại câu sai</h3><div class="rail-list"><button class="fbtn on" data-act="redo-exit">Thoát vòng ' + S.redo.round + '<i>×</i></button></div>' : '') + '<h3>Thứ tự câu</h3><div class="rail-list">' +
     '<button class="fbtn ' + (S.shuf ? '' : 'on') + '" data-act="shuf-off">Theo thứ tự</button>' +
     '<button class="fbtn ' + (S.shuf ? 'on' : '') + '" data-act="shuf">' + (S.shuf ? 'Ngẫu nhiên · trộn lại' : 'Ngẫu nhiên') + '</button></div>';
   html += '<h3>Nguồn câu hỏi</h3><div class="rail-list">' +
@@ -1352,6 +1468,7 @@ function viewQuiz(){
     '<span>Câu <b>' + (S.mode === 'exam' ? S.i + 1 : dnum(q)) + '</b> · ' + (S.i + 1) + '/' + L.length + (S.ch ? ' · Chương ' + S.ch : '') + '</span>' +
     '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
     '<span>' + done + ' đã làm</span>' +
+    '<span class="autosave' + (S.saveFail ? ' bad' : '') + '">' + (S.saveFail ? 'Chưa lưu được (trình duyệt chặn lưu)' : 'Đã tự động lưu') + '</span>' +
   '</div>';
 
   var retryBtn = '';
@@ -1364,13 +1481,28 @@ function viewQuiz(){
       : '<button class="btn btn-ghost" data-act="retry-ask"' + (scopeDone ? '' : ' disabled') + '>Làm lại từ đầu</button>';
   }
 
+  var redoBtn = '', scopeAll = [];
+  if(S.mode === 'exam'){
+    if(S.ex.submitted){
+      var eq0 = S.ex.ids.map(qOf).filter(Boolean);
+      var miss = eq0.filter(function(x){ return !isRight(x); }).length;
+      redoBtn = '<button class="btn btn-ghost" data-act="redo"' + (miss ? '' : ' disabled') + '>Làm lại câu sai (' + miss + ')</button>';
+    }
+  }else{
+    var ow2 = S.onlyWrong; S.onlyWrong = false;
+    scopeAll = list();
+    S.onlyWrong = ow2;
+    var scopeWrong = scopeAll.filter(function(x){ return hasAns(x) && AN()[x.n] !== x.a; }).length;
+    redoBtn = '<button class="btn btn-ghost" data-act="redo"' + (scopeWrong ? '' : ' disabled') + '>Làm lại câu sai (' + scopeWrong + ')</button>';
+  }
+
   var topNav = '<div class="qmeta-nav">' +
     '<button class="btn btn-ghost" data-act="prev"' + (S.i === 0 ? ' disabled' : '') + '>Câu trước</button>' +
     '<button class="btn" data-act="next"' + (S.i === L.length - 1 ? ' disabled' : '') + '>Câu tiếp</button>' +
   '</div>';
 
   var nav = '<div class="qnav">' +
-    '<span class="spacer"></span>' + retryBtn +
+    '<span class="spacer"></span>' + redoBtn + retryBtn +
     (S.mode === 'exam' ? (S.ex.submitted ? '<button class="btn" data-act="new-exam">Làm đề mới</button>' : '<button class="btn" data-act="submit">Nộp bài</button>') : '') +
   '</div>';
 
@@ -1383,13 +1515,29 @@ function viewQuiz(){
     var ew = ea - er, eb = EQ.length - ea, ep = EQ.length ? Math.round(er / EQ.length * 100) : 0;
     var ec = ep >= 80 ? 'var(--green)' : (ep >= 50 ? 'var(--gold)' : 'var(--red)');
     banner = '<section class="card scorebar">' + donut(ep, ec, 96, 10, ep + '%') +
-      '<div class="sb-main"><h2>Kết quả thi thử</h2><div class="sb-score"><b>' + er + '</b> / ' + EQ.length + ' câu đúng</div>' +
+      '<div class="sb-main"><h2>' + (S.ex.round > 1 ? 'Kết quả làm lại câu sai · vòng ' + S.ex.round : 'Kết quả thi thử') + '</h2><div class="sb-score"><b>' + er + '</b> / ' + EQ.length + ' câu đúng</div>' +
       '<div class="sb-chips"><span class="ok">Đúng ' + er + '</span><span class="no">Sai ' + ew + '</span><span>Bỏ trống ' + eb + '</span></div>' +
-      '<p class="sb-note">Kéo xuống để xem đáp án và lời giải của từng câu. Chọn số câu ở bảng bên dưới để chuyển nhanh.</p></div>' +
+      '<p class="sb-note">Kéo xuống để xem đáp án và lời giải của từng câu. Chọn số câu ở bảng bên dưới để chuyển nhanh. Câu bỏ trống cũng được tính vào phần làm lại.</p></div>' +
       '<div class="sb-act">' + (S.onlyWrong
         ? '<button class="btn btn-ghost" data-act="show-all">Xem tất cả ' + EQ.length + ' câu</button>'
         : '<button class="btn btn-ghost" data-act="review-wrong"' + (ew ? '' : ' disabled') + '>Chỉ xem câu sai (' + ew + ')</button>') +
+      '<button class="btn btn-ghost" data-act="redo"' + (EQ.length - er ? '' : ' disabled') + '>Làm lại câu sai (' + (EQ.length - er) + ')</button>' +
       '<button class="btn" data-act="new-exam">Làm đề mới</button></div></section>';
+  }
+  if(S.mode !== 'exam' && S.redo){
+    var rd = scopeAll.filter(hasAns).length, rr2 = scopeAll.filter(isRight).length;
+    var rw = rd - rr2, rleft = scopeAll.length - rd;
+    var rp = scopeAll.length ? Math.round(rr2 / scopeAll.length * 100) : 0;
+    var rc = rleft ? 'var(--gold)' : (rw ? 'var(--red)' : 'var(--green)');
+    var rNote = rleft ? 'Còn ' + rleft + ' câu chưa làm lại. Tiến trình tự động lưu, thoát ra rồi vào lại vẫn làm tiếp được.'
+      : (rw ? 'Còn ' + rw + ' câu vẫn sai. Bấm “Làm lại câu sai” để làm tiếp vòng sau.' : 'Bạn đã sửa đúng toàn bộ câu sai. Rất tốt!');
+    banner = '<section class="card scorebar">' + donut(rp, rc, 96, 10, rp + '%') +
+      '<div class="sb-main"><h2>Làm lại câu sai · vòng ' + S.redo.round + '</h2>' +
+      '<div class="sb-score"><b>' + rr2 + '</b> / ' + scopeAll.length + ' câu đã sửa đúng</div>' +
+      '<div class="sb-chips"><span class="ok">Đúng ' + rr2 + '</span><span class="no">Sai ' + rw + '</span><span>Còn lại ' + rleft + '</span></div>' +
+      '<p class="sb-note">' + rNote + '</p></div>' +
+      '<div class="sb-act"><button class="btn btn-ghost" data-act="redo"' + (rw ? '' : ' disabled') + '>Làm lại câu sai (' + rw + ')</button>' +
+      '<button class="btn btn-ghost" data-act="redo-exit">Thoát</button></div></section>';
   }
   var main = '<div>' + banner + head +
     '<div class="qcard">' +
@@ -1432,6 +1580,7 @@ function viewResult(){
       }).join('') + '</ul>' : '<p style="margin:22px 0 0;color:var(--green)">Không có câu sai trong phạm vi này.</p>') +
     '<div class="qnav" style="margin-top:22px">' +
       '<button class="btn btn-ghost" data-act="review-wrong"' + (wrongList.length ? '' : ' disabled') + '>Xem lại câu sai</button>' +
+      '<button class="btn btn-ghost" data-act="redo"' + (wrongList.length ? '' : ' disabled') + '>Làm lại câu sai</button>' +
       '<button class="btn btn-ghost" data-act="retry">Làm lại từ đầu</button>' +
       '<button class="btn" data-act="key-ch" data-ch="' + S.ch + '">Xem đáp án &amp; giải thích</button>' +
     '</div>' +
@@ -1513,6 +1662,7 @@ function next(d){
 
 function startQuiz(ch){
   S.mode = 'practice';
+  S.redo = null;
   S.ch = ch;
   S.sub = null;
   S.onlyWrong = false;
@@ -1540,6 +1690,7 @@ function render(){
     : (S.view === 'settings') ? viewSettings()
     : viewHome();
   renderSide();
+  if(S.view === 'quiz') save();
   if(S.view === 'key' && S.search) applySearch();
   var key = [S.view, S.mode, S.src, S.ch, S.sub, S.i, S.keyCh, S.onlyWrong, S.submitted, S.ex && S.ex.submitted].join('|');
   if(key !== lastKey){
@@ -1577,7 +1728,7 @@ document.addEventListener('click', function(ev){
   else if(act === 'theme'){ S.theme = el.getAttribute('data-t') === 'light' ? 'light' : 'dark'; applyTheme(); save(); render(); }
   else if(act === 'reset'){
     if(!S.confirmReset){ S.confirmReset = true; render(); }
-    else{ S.ans = {}; S.ex = {ids:[], ans:{}, submitted:false}; S.mode = 'practice'; S.days = {}; S.secs = 0; S.best = null; S.confirmReset = false; S.submitted = false; save(); render(); }
+    else{ S.ans = {}; S.ex = {ids:[], ans:{}, submitted:false}; S.redo = null; S.pos = null; S.savedAt = 0; S.mode = 'practice'; S.days = {}; S.secs = 0; S.best = null; S.confirmReset = false; S.submitted = false; save(); render(); }
   }
   else if(act === 'reset-cancel'){ S.confirmReset = false; render(); }
   else if(act === 'start'){ S.src = 'all'; startQuiz(parseInt(el.getAttribute('data-ch'), 10) || 0); }
@@ -1586,6 +1737,7 @@ document.addEventListener('click', function(ev){
   else if(act === 'prev'){ next(-1); }
   else if(act === 'next'){ next(1); }
   else if(act === 'fch'){
+    S.redo = null;
     S.ch = parseInt(el.getAttribute('data-ch'), 10) || 0;
     S.sub = null; S.onlyWrong = false; S.i = 0;
     go('#/quiz/' + S.ch + '/1');
@@ -1597,6 +1749,7 @@ document.addEventListener('click', function(ev){
     window.scrollTo(0, 0);
   }
   else if(act === 'src'){
+    S.redo = null;
     S.src = el.getAttribute('data-src') || 'all';
     S.sub = null; S.onlyWrong = false; S.i = 0; S.submitted = false;
     if(S.view === 'quiz') go('#/quiz/' + S.ch + '/1'); else render();
@@ -1605,6 +1758,7 @@ document.addEventListener('click', function(ev){
   else if(act === 'start-src'){ S.src = el.getAttribute('data-src') || 'b334'; startQuiz(0); }
   else if(act === 'fsub'){
     var v = parseInt(el.getAttribute('data-sub'), 10);
+    S.redo = null;
     S.sub = (v === -1) ? null : v;
     S.onlyWrong = false; S.i = 0;
     render(); window.scrollTo(0, 0);
@@ -1617,7 +1771,7 @@ document.addEventListener('click', function(ev){
     var LL = list();
     var rr = LL.filter(isRight).length;
     var pp = LL.length ? Math.round(rr / LL.length * 100) : 0;
-    if(LL.filter(hasAns).length && (!S.best || pp > S.best.pct)){ S.best = {pct:pp, right:rr, total:LL.length}; save(); }
+    if(LL.filter(hasAns).length && !(S.mode === 'exam' && S.ex.round > 1) && (!S.best || pp > S.best.pct)){ S.best = {pct:pp, right:rr, total:LL.length}; save(); }
     if(S.mode === 'exam') S.ex.submitted = true; else S.submitted = true;
     S.i = 0; S.onlyWrong = false; save(); go('#/quiz/0/1');
   }
@@ -1638,6 +1792,11 @@ document.addEventListener('click', function(ev){
     S.onlyWrong = true; if(S.mode === 'exam') S.ex.submitted = true; else S.submitted = true; S.i = 0;
     go('#/quiz/' + (S.ch || 0) + '/1');
   }
+  else if(act === 'redo'){ startRedo(); }
+  else if(act === 'redo-all'){ redoAllWrong(); }
+  else if(act === 'redo-exam-home'){ S.mode = 'exam'; S.onlyWrong = false; startRedo(); }
+  else if(act === 'redo-exit'){ S.redo = null; S.onlyWrong = false; S.i = 0; save(); go('#/quiz/' + (S.ch || 0) + '/1'); window.scrollTo(0, 0); }
+  else if(act === 'resume'){ resumeLast(); }
   else if(act === 'key-ch'){
     S.keyCh = parseInt(el.getAttribute('data-ch'), 10) || 0;
     go('#/key/' + S.keyCh);
@@ -1647,7 +1806,7 @@ document.addEventListener('click', function(ev){
     var n = parseInt(el.getAttribute('data-n'), 10);
     var q = qOf(n);
     if(!q) return;
-    S.mode = 'practice'; S.ch = 0; S.sub = null; S.onlyWrong = false; S.i = 0; S.submitted = false;
+    S.mode = 'practice'; S.redo = null; S.ch = 0; S.sub = null; S.onlyWrong = false; S.i = 0; S.submitted = false;
     var idx = -1;
     list().forEach(function(x, i){ if(x.n === n) idx = i; });
     S.i = idx < 0 ? 0 : idx;
@@ -1677,6 +1836,7 @@ setInterval(function(){
   }
 }, 1000);
 window.addEventListener('pagehide', save);
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') save(); });
 
 document.addEventListener('keydown', function(ev){
   if(S.view !== 'quiz') return;
